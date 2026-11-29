@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf3ed">
+  <title>Трекер обучения</title>
+  <style>
+    :root { color-scheme:dark; --ink:#f1f1f1; --muted:#a5a5a5; --accent:#d2d2d2; --paper:#141414; --line:#ffffff20; --bg-a:#202020; --bg-b:#101010; --orb-a:#454545; --orb-b:#303030; --glass:#ffffff0d; --glass-strong:#ffffff12; --glass-border:#ffffff26; --field:#ffffff0b; --bar:#3a3a3a; --shadow:#00000055; --delete-hover:#493737; --delete-hover-ink:#f4caca }
+    :root[data-theme="light"] { color-scheme:light; --ink:#242424; --muted:#6f6f6f; --accent:#404040; --paper:#efefef; --line:#d8d8d8; --bg-a:#e2e2e2; --bg-b:#f7f7f7; --orb-a:#c8c8c8; --orb-b:#b3b3b3; --glass:#ffffffa6; --glass-strong:#ffffffcc; --glass-border:#ffffffd9; --field:#ffffffa8; --bar:#dedede; --shadow:#19191918; --delete-hover:#f1dddd; --delete-hover-ink:#874b4b }
+    * { box-sizing:border-box }
+    body { position:relative; isolation:isolate; margin:0; min-height:100vh; padding:28px 16px; display:grid; place-items:center; overflow-x:hidden; background:linear-gradient(135deg,var(--bg-a),var(--bg-b) 52%,var(--paper)); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; transition:background .25s,color .25s }
+    body::before,body::after { content:""; position:fixed; z-index:-1; width:360px; height:360px; border-radius:50%; filter:blur(70px); opacity:.55; pointer-events:none }
+    body::before { top:-140px; left:-130px; background:var(--orb-a) } body::after { right:-130px; bottom:-150px; background:var(--orb-b) }
+    main { position:relative; overflow:hidden; width:min(100%,590px); padding:clamp(22px,5vw,38px); border:1px solid var(--glass-border); border-radius:27px; background:var(--glass); -webkit-backdrop-filter:blur(26px) saturate(150%); backdrop-filter:blur(26px) saturate(150%); box-shadow:0 25px 75px var(--shadow),inset 0 1px 0 var(--glass-border); transition:background .25s,border-color .25s }
+    main::before { content:""; position:absolute; inset:0 0 auto; height:5px; background:linear-gradient(90deg,#777 0 68%,#c8c8c8 68%) }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px }
+    .brand { display:inline-flex; align-items:center; gap:8px; color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase }
+    .brand::before { content:""; width:8px; height:8px; border-radius:50%; background:#a8a8a8; box-shadow:0 0 0 4px #aaaaaa24 }
+    .top-actions { display:flex; align-items:center; gap:9px }
+    .back { color:var(--muted); text-decoration:none; font-size:13px; font-weight:650; white-space:nowrap }
+    .back:hover { color:var(--ink) }
+    .theme-toggle { min-height:35px; padding:0 11px; border:1px solid var(--glass-border); border-radius:11px; background:var(--glass-strong); color:var(--ink); font-size:12px; font-weight:700; white-space:nowrap; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px) }
+    .theme-toggle:hover { background:var(--bar) }
+    h1 { margin:19px 0 6px; font-size:clamp(29px,7vw,39px); line-height:1.08; letter-spacing:-.05em }
+    .intro { margin:0; color:var(--muted) }
+    .form { margin-top:26px; display:flex; gap:9px }
+    input { min-width:0; flex:1; height:52px; padding:0 15px; border:1px solid var(--glass-border); border-radius:14px; background:var(--field); color:var(--ink); font:inherit; outline:none; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px) }
+    input::placeholder { color:var(--muted) }
+    input:focus { border-color:#999; box-shadow:0 0 0 4px #aaaaaa24 }
+    button { font:inherit; cursor:pointer }
+    .add { padding:0 16px; border:1px solid #ffffff38; border-radius:14px; background:linear-gradient(120deg,#555555dd,#303030d9); color:#fff; font-weight:700; -webkit-backdrop-filter:blur(15px) saturate(150%); backdrop-filter:blur(15px) saturate(150%); box-shadow:0 7px 17px #00000028,inset 0 1px 0 #ffffff35; transition:transform .15s,box-shadow .15s }
+    .add:hover { transform:translateY(-1px); box-shadow:0 10px 22px #00000038,inset 0 1px 0 #ffffff50 }
+    .summary { margin:23px 0 12px; display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:13px }
+    #progress-text { color:var(--accent); font-weight:750 }
+    .bar { height:7px; margin-bottom:18px; overflow:hidden; border-radius:99px; background:var(--bar) }
+    #bar-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#777,#d0d0d0); transition:width .25s ease }
+    #task-list { display:grid; gap:9px }
+    .task { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--glass-border); border-radius:15px; background:var(--glass-strong); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 4px 13px var(--shadow),inset 0 1px 0 var(--glass-border) }
+    .check { appearance:none; flex:none; width:21px; height:21px; margin:0; border:1.5px solid #888; border-radius:7px; background:var(--field); cursor:pointer; transition:background .15s,border-color .15s }
+    .check:checked { border-color:#777; background:#666 }
+    .check:checked::after { content:"✓"; display:block; color:white; font-size:14px; line-height:18px; text-align:center; font-weight:800 }
+    .check:focus-visible,.delete:focus-visible,.add:focus-visible { outline:3px solid #9abd79; outline-offset:3px }
+    .task-title { flex:1; overflow-wrap:anywhere; font-weight:650 }
+    .task.done .task-title { color:var(--muted); text-decoration:line-through }
+    .delete { width:34px; height:34px; border:1px solid var(--glass-border); border-radius:10px; background:var(--glass-strong); color:var(--muted); font-size:19px; line-height:1; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px) }
+    .delete:hover { background:var(--delete-hover); color:var(--delete-hover-ink) }
+    .empty { padding:20px 14px; border:1px dashed #88888866; border-radius:15px; color:var(--muted); text-align:center; font-size:14px }
+    .tip { margin:17px 0 0; color:var(--muted); font-size:12px }
+    @media(max-width:430px) { body { padding:14px 10px } .form { flex-direction:column } .add { min-height:48px } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topline"><div class="brand">Мой второй проект</div><div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☀ Светлая</button><a class="back" href="portfolio.html">← Портфолио</a></div></div>
+    <h1>Трекер обучения</h1>
+    <p class="intro">Записывай, что хочешь изучить, и отмечай свои маленькие победы.</p>
+    <form class="form" id="task-form">
+      <input id="task-input" type="text" maxlength="100" placeholder="Например: разобраться с CSS" autocomplete="off" aria-label="Новая тема для изучения">
+      <button class="add" type="submit">＋ Добавить</button>
+    </form>
+    <div class="summary"><span id="task-count">0 тем</span><span id="progress-text">0% выполнено</span></div>
+    <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+    <div id="task-list" aria-live="polite"></div>
+    <p class="tip">Список автоматически сохраняется в этом браузере.</p>
+  </main>
+  <script>
+    const storageKey = 'study-tracker-tasks';
+    const themeKey = 'study-tracker-theme';
+    const themeToggle = document.getElementById('theme-toggle');
+    let theme = 'dark';
+    try { theme = localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark'; } catch (error) { theme = 'dark'; }
+    function applyTheme() {
+      document.documentElement.dataset.theme = theme;
+      themeToggle.textContent = theme === 'dark' ? '☀ Светлая' : '☾ Тёмная';
+      themeToggle.setAttribute('aria-pressed', String(theme === 'light'));
+    }
+    themeToggle.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(themeKey, theme); } catch (error) { /* Theme still changes for this session. */ }
+      applyTheme();
+    });
+    applyTheme();
+    const input = document.getElementById('task-input');
+    const list = document.getElementById('task-list');
+    let tasks = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(saved)) tasks = saved.filter(task => task && typeof task.id === 'string' && typeof task.title === 'string' && typeof task.done === 'boolean');
+    } catch (error) { tasks = []; }
+
+    function saveAndRender() {
+      try { localStorage.setItem(storageKey, JSON.stringify(tasks)); } catch (error) { /* Works for this session if storage is unavailable. */ }
+      const doneCount = tasks.filter(task => task.done).length;
+      const percent = tasks.length ? Math.round(doneCount / tasks.length * 100) : 0;
+      document.getElementById('task-count').textContent = `${tasks.length} ${tasks.length === 1 ? 'тема' : tasks.length > 1 && tasks.length < 5 ? 'темы' : 'тем'}`;
+      document.getElementById('progress-text').textContent = `${percent}% выполнено`;
+      document.getElementById('bar-fill').style.width = `${percent}%`;
+      list.replaceChildren();
+      if (!tasks.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Здесь появятся твои темы. Добавь первую!';
+        list.append(empty);
+        return;
+      }
+      tasks.forEach(task => {
+        const row = document.createElement('div');
+        row.className = `task${task.done ? ' done' : ''}`;
+        const check = document.createElement('input');
+        check.className = 'check';
+        check.type = 'checkbox';
+        check.checked = task.done;
+        check.setAttribute('aria-label', `Отметить тему «${task.title}» выполненной`);
+        check.addEventListener('change', () => { task.done = check.checked; saveAndRender(); });
+        const title = document.createElement('span');
+        title.className = 'task-title';
+        title.textContent = task.title;
+        const remove = document.createElement('button');
+        remove.className = 'delete';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', `Удалить тему «${task.title}»`);
+        remove.addEventListener('click', () => { tasks = tasks.filter(item => item.id !== task.id); saveAndRender(); });
+        row.append(check, title, remove);
+        list.append(row);
+      });
+    }
+    document.getElementById('task-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const title = input.value.trim();
+      if (!title) { input.focus(); return; }
+      tasks.unshift({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title, done:false });
+      input.value = '';
+      saveAndRender();
+      input.focus();
+    });
+    saveAndRender();
+  </script>
+</body>
+</html>

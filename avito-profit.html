@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор прибыли — Vayren Store</title>
+  <style>
+    :root { color-scheme: light; --ink:#1c3028; --muted:#738078; --green:#176447; --paper:#edf3ed; --line:#dfe8df; --lime:#d9f36b; }
+    * { box-sizing:border-box }
+    body { position:relative; isolation:isolate; margin:0; min-height:100vh; padding:32px 18px; display:grid; place-items:center; overflow-x:hidden; background:linear-gradient(135deg,#e7f0e8,#f4f3eb 48%,#e9efdc); color:var(--ink); font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif }
+    body::before, body::after { content:""; position:fixed; z-index:-1; width:360px; height:360px; border-radius:50%; filter:blur(65px); opacity:.58; pointer-events:none }
+    body::before { top:-125px; left:-110px; background:#9bc8ac }
+    body::after { right:-120px; bottom:-145px; background:#c7d987 }
+    main { position:relative; overflow:hidden; width:min(100%,560px); background:rgba(255,255,255,.64); border:1px solid rgba(255,255,255,.85); border-radius:28px; padding:clamp(22px,5vw,38px); -webkit-backdrop-filter:blur(28px) saturate(155%); backdrop-filter:blur(28px) saturate(155%); box-shadow:0 26px 80px #1d43321a,0 3px 10px #1d43320a,inset 0 1px 0 #ffffffb5 }
+    main::before { content:""; position:absolute; inset:0 0 auto; height:5px; background:linear-gradient(90deg,#176447 0 68%,var(--lime) 68% 100%); opacity:.9 }
+    .brand { display:inline-flex; align-items:center; gap:8px; padding:7px 11px; border:1px solid #ffffffbd; border-radius:999px; background:#eff5eebd; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); color:var(--green); font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase }
+    .brand::before { content:""; width:7px; height:7px; border-radius:50%; background:#8bb847; box-shadow:0 0 0 3px #8bb84722 }
+    h1 { margin:15px 0 6px; font-size:clamp(27px,6vw,36px); line-height:1.08; letter-spacing:-.045em }
+    .intro { margin:0 0 26px; color:var(--muted) }
+    label { display:block; margin:16px 0 7px; font-weight:650; font-size:14px }
+    .field { position:relative }
+    input { width:100%; min-height:52px; border:1px solid #dfe8dfc9; border-radius:14px; padding:12px 48px 12px 14px; color:var(--ink); background:rgba(255,255,255,.57); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); font:inherit; font-size:17px; outline:none; transition:border-color .15s,box-shadow .15s,background .15s }
+    input:focus { border-color:var(--green); background:#fff; box-shadow:0 0 0 4px #17644715 }
+    .unit { position:absolute; right:15px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none }
+    .result { position:relative; overflow:hidden; margin-top:24px; padding:23px; border:1px solid #ffffff48; border-radius:21px; color:#fff; background:linear-gradient(140deg,#164c39eF,#176447e8 68%,#247654ed); -webkit-backdrop-filter:blur(18px) saturate(145%); backdrop-filter:blur(18px) saturate(145%); box-shadow:0 12px 28px #17644724,inset 0 1px 0 #ffffff30 }
+    .result::after { content:"₽"; position:absolute; right:15px; top:-38px; color:#ffffff0c; font-size:170px; line-height:1; font-weight:800; pointer-events:none }
+    .result small { position:relative; color:#d8e9de; font-weight:650 }
+    #profit { margin:3px 0 0; font-size:clamp(34px,9vw,48px); line-height:1.1; font-weight:780; letter-spacing:-.04em; overflow-wrap:anywhere }
+    .details { margin:17px 0 0; display:grid; gap:10px }
+    .row { display:flex; justify-content:space-between; gap:14px; color:#e5f0e8; font-size:14px }
+    .row strong { color:#fff; text-align:right }
+    .note { margin:18px 0 0; color:var(--muted); font-size:12px }
+    .add { position:relative; overflow:hidden; isolation:isolate; width:100%; min-height:53px; margin-top:20px; border:1px solid #ffffff70; border-radius:14px; background:linear-gradient(120deg,#1c3028d9,#285c43c9); -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%); color:#fff; font:inherit; font-weight:700; cursor:pointer; box-shadow:0 7px 18px #1c302825,inset 0 1px 0 #ffffff44; transition:transform .15s,background .15s,box-shadow .15s }
+    .add::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(110deg,#ffffff22,transparent 42%,#d9f36b20); pointer-events:none }
+    .add:hover { background:linear-gradient(120deg,#285441e8,#176447d9); transform:translateY(-1px); box-shadow:0 10px 22px #1c30282e,inset 0 1px 0 #ffffff55 }
+    .add:focus-visible, .remove:focus-visible { outline:3px solid #82a88d; outline-offset:3px }
+    .sales-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:28px 0 10px }
+    .sales-head h2 { margin:0; font-size:18px }
+    #count { color:var(--muted); font-size:13px }
+    #sales-list { display:grid; gap:9px }
+    .sale-card { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px; border:1px solid #ffffffcb; border-radius:15px; background:rgba(255,255,255,.48); -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); box-shadow:0 3px 9px #1c302808,inset 0 1px 0 #ffffffa8 }
+    .sale-info { min-width:0 }
+    .sale-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700 }
+    .sale-sub { color:var(--muted); font-size:12px }
+    .sale-right { display:flex; align-items:center; gap:10px }
+    .sale-profit { white-space:nowrap; font-weight:750; color:var(--green) }
+    .remove { width:32px; height:32px; border:1px solid #ffffffb5; border-radius:10px; background:#ffffff80; -webkit-backdrop-filter:blur(12px) saturate(145%); backdrop-filter:blur(12px) saturate(145%); color:#526157; font-size:18px; cursor:pointer; box-shadow:inset 0 1px 0 #fff; transition:background .15s,transform .15s }
+    .remove:hover { background:#e5eee4d9; transform:scale(1.04) }
+    .empty { margin:0; padding:14px; border:1px dashed var(--line); border-radius:13px; color:var(--muted); font-size:14px; text-align:center }
+    @media (max-width:420px) { body { padding:16px 12px } main { border-radius:19px } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">Vayren Store · первый проект</div>
+    <h1>Сколько я заработаю?</h1>
+    <p class="intro">Введи цену продажи и расходы на товар — калькулятор посчитает прибыль.</p>
+
+    <label for="product">Название товара</label>
+    <div class="field"><input id="product" type="text" maxlength="60" placeholder="Например, самокат"></div>
+    <label for="sale">Цена продажи</label>
+    <div class="field"><input id="sale" type="number" min="0" step="100" inputmode="decimal" value="5000"><span class="unit">₽</span></div>
+    <label for="cost">Закупка товара</label>
+    <div class="field"><input id="cost" type="number" min="0" step="100" inputmode="decimal" value="3000"><span class="unit">₽</span></div>
+    <label for="extra">Другие расходы <span style="color:#73796f;font-weight:400">(доставка, упаковка и т. п.)</span></label>
+    <div class="field"><input id="extra" type="number" min="0" step="50" inputmode="decimal" value="300"><span class="unit">₽</span></div>
+
+    <button class="add" id="add-sale" type="button">Добавить продажу в список</button>
+
+    <section class="result" aria-live="polite">
+      <small>Прибыль со всех продаж</small>
+      <div id="profit">0 ₽</div>
+      <div class="details">
+        <div class="row"><span>Выручка</span><strong id="revenue">0 ₽</strong></div>
+        <div class="row"><span>Всего расходов</span><strong id="expenses">0 ₽</strong></div>
+        <div class="row"><span>Прибыль от выручки</span><strong id="margin">—</strong></div>
+      </div>
+    </section>
+    <div class="sales-head"><h2>Мои продажи</h2><span id="count">0 продаж</span></div>
+    <div id="sales-list" aria-live="polite"><p class="empty">Пока пусто — добавь первую продажу.</p></div>
+    <p class="note">Продажи автоматически сохраняются в этом браузере. Учебный расчёт: комиссия площадки и налоги пока не учитываются. Добавь их в «Другие расходы», если знаешь сумму.</p>
+  </main>
+  <script>
+    const productField = document.getElementById('product');
+    const fields = ['sale', 'cost', 'extra'].map(id => document.getElementById(id));
+    let sales = [];
+    try {
+      const savedSales = JSON.parse(localStorage.getItem('vayren-sales') || '[]');
+      if (Array.isArray(savedSales)) {
+        sales = savedSales.filter(item => item && typeof item.name === 'string' &&
+          Number.isFinite(item.sale) && Number.isFinite(item.expenses) && Number.isFinite(item.profit));
+      }
+    } catch (error) {
+      sales = [];
+    }
+    const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+    const money = value => `${rubles.format(value)} ₽`;
+    function currentSale() {
+      const [sale, cost, extra] = fields.map(field => Math.max(0, Number(field.value) || 0));
+      return { name: productField.value.trim() || 'Товар без названия', sale, expenses: cost + extra, profit: sale - cost - extra };
+    }
+    function render() {
+      try {
+        localStorage.setItem('vayren-sales', JSON.stringify(sales));
+      } catch (error) {
+        // The calculator still works for the current session if browser storage is unavailable.
+      }
+      const revenue = sales.reduce((sum, item) => sum + item.sale, 0);
+      const expenses = sales.reduce((sum, item) => sum + item.expenses, 0);
+      const profit = revenue - expenses;
+      document.getElementById('profit').textContent = money(profit);
+      document.getElementById('revenue').textContent = money(revenue);
+      document.getElementById('expenses').textContent = money(expenses);
+      document.getElementById('margin').textContent = revenue ? `${Math.round(profit / revenue * 100)}%` : '—';
+      document.getElementById('count').textContent = `${sales.length} ${sales.length === 1 ? 'продажа' : sales.length > 1 && sales.length < 5 ? 'продажи' : 'продаж'}`;
+      const list = document.getElementById('sales-list');
+      list.replaceChildren();
+      if (!sales.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty';
+        empty.textContent = 'Пока пусто — добавь первую продажу.';
+        list.append(empty);
+        return;
+      }
+      sales.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'sale-card';
+        const info = document.createElement('div');
+        info.className = 'sale-info';
+        const name = document.createElement('div');
+        name.className = 'sale-name';
+        name.textContent = item.name;
+        const sub = document.createElement('div');
+        sub.className = 'sale-sub';
+        sub.textContent = `Продажа ${money(item.sale)} · расходы ${money(item.expenses)}`;
+        info.append(name, sub);
+        const right = document.createElement('div');
+        right.className = 'sale-right';
+        const amount = document.createElement('span');
+        amount.className = 'sale-profit';
+        amount.textContent = money(item.profit);
+        const remove = document.createElement('button');
+        remove.className = 'remove';
+        remove.type = 'button';
+        remove.setAttribute('aria-label', `Удалить: ${item.name}`);
+        remove.textContent = '×';
+        remove.addEventListener('click', () => { sales.splice(index, 1); render(); });
+        right.append(amount, remove);
+        card.append(info, right);
+        list.append(card);
+      });
+    }
+    document.getElementById('add-sale').addEventListener('click', () => {
+      sales.push(currentSale());
+      productField.value = '';
+      render();
+      productField.focus();
+    });
+    render();
+  </script>
+</body>
+</html>
