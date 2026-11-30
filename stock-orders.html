@@ -27,7 +27,22 @@
     .metric span { display:block; color:var(--muted); font-size:12px; font-weight:650 }
     .metric strong { display:block; margin-top:7px; font-size:clamp(22px,4vw,29px); line-height:1.1; letter-spacing:-.04em }
     .metric small { font-size:14px; color:#c4c4ca; font-weight:600 }
-    .columns { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start }
+    .action-prompt { margin:0 0 12px; color:#d4d4d8; font-size:13px; font-weight:700 }
+    .action-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+    .action-card { min-height:190px; padding:20px; display:flex; align-items:center; gap:18px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(135deg,#ffffff13,#ffffff07); color:var(--ink); text-align:left; -webkit-backdrop-filter:blur(20px) saturate(135%); backdrop-filter:blur(20px) saturate(135%); box-shadow:0 15px 42px #0003,inset 0 1px 0 #ffffff16; transition:transform .18s,border-color .18s,background .18s }
+    .action-card:hover { transform:translateY(-2px); border-color:#ffffff40; background:linear-gradient(135deg,#ffffff1d,#ffffff0c) }
+    .action-art { flex:none; width:106px; height:106px; display:grid; place-items:center; border:1px solid #ffffff20; border-radius:25px; background:radial-gradient(circle at 30% 20%,#ffffff24,#ffffff06 68%); color:#e4e4e7 }
+    .action-art svg { width:78px; height:78px; overflow:visible }
+    .action-copy { display:grid; gap:7px }
+    .action-title { font-size:20px; font-weight:800; letter-spacing:-.035em }
+    .action-description { max-width:250px; color:var(--muted); font-size:12px; line-height:1.55 }
+    .action-arrow { margin-top:3px; color:#c4c4ca; font-size:12px; font-weight:700 }
+    .workspace-view[hidden],#product-panel[hidden] { display:none }
+    .view-head { margin:5px 0 16px; display:flex; align-items:center; gap:14px }
+    .view-head .btn { flex:none }
+    .view-heading { flex:1; min-width:0 }
+    .view-heading h2 { margin:3px 0 0; font-size:25px; letter-spacing:-.04em }
+    .view-heading .eyebrow { font-size:10px }
     .panel { padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--glass); -webkit-backdrop-filter:blur(20px) saturate(135%); backdrop-filter:blur(20px) saturate(135%); box-shadow:0 15px 42px #0003,inset 0 1px 0 #ffffff16 }
     .panel h2,.section-title { margin:0; font-size:18px; letter-spacing:-.025em }
     .panel-intro { margin:5px 0 16px; color:var(--muted); font-size:12px }
@@ -52,6 +67,7 @@
     .section { padding:30px 0 8px }
     .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:14px; margin-bottom:12px }
     .section-sub { color:var(--muted); font-size:12px }
+    .search-field { max-width:420px; margin:0 0 12px }
     .list { display:grid; gap:10px }
     .empty { padding:20px 14px; border:1px dashed #ffffff32; border-radius:15px; color:var(--muted); text-align:center; font-size:13px }
     .item-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:15px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(120deg,#ffffff10,#ffffff06); -webkit-backdrop-filter:blur(17px); backdrop-filter:blur(17px); box-shadow:0 5px 18px #0003,inset 0 1px 0 #ffffff12 }
@@ -82,8 +98,9 @@
     video { display:block; width:100%; max-height:60vh; border-radius:13px; background:#050506; object-fit:cover }
     .modal-note { color:var(--muted); font-size:12px }
     footer { padding:28px 0 35px; color:#797980; font-size:11px }
-    @media(max-width:760px) { .columns { grid-template-columns:1fr } .hero { padding-top:48px } }
-    @media(max-width:520px) { .wrap { width:min(100% - 24px,1050px) } header { width:calc(100% - 16px); top:7px; margin-top:7px } .brand { font-size:10px; letter-spacing:.1em } .metrics { gap:7px } .metric { min-height:92px; padding:12px 10px; border-radius:14px } .metric span { font-size:10px } .metric strong { font-size:21px } .panel { padding:16px } .item-card { grid-template-columns:1fr; gap:10px } .card-side { align-items:flex-start; flex-direction:row; flex-wrap:wrap } .card-side input { width:90px } .order-top { flex-direction:column } .status-select { width:100% } .three { gap:6px } }
+    @media(max-width:760px) { .hero { padding-top:48px } }
+    @media(max-width:620px) { .action-grid { grid-template-columns:1fr } .action-card { min-height:155px; padding:16px; gap:15px } .action-art { width:86px; height:86px; border-radius:21px } .action-art svg { width:66px; height:66px } .action-title { font-size:18px } }
+    @media(max-width:520px) { .wrap { width:min(100% - 24px,1050px) } header { width:calc(100% - 16px); top:7px; margin-top:7px } .brand { font-size:10px; letter-spacing:.1em } .metrics { gap:7px } .metric { min-height:92px; padding:12px 10px; border-radius:14px } .metric span { font-size:10px } .metric strong { font-size:21px } .panel { padding:16px } .item-card { grid-template-columns:1fr; gap:10px } .card-side { align-items:flex-start; flex-direction:row; flex-wrap:wrap } .card-side input { width:90px } .order-top { flex-direction:column } .status-select { width:100% } .three { gap:6px } .view-head { flex-wrap:wrap; gap:9px } .view-heading { order:-1; flex-basis:100%; padding:0 2px 4px } .view-heading h2 { font-size:22px } .view-head>.btn:first-child { margin-right:auto } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important } }
   </style>
 </head>
@@ -96,7 +113,43 @@
     <section class="hero">
       <div class="eyebrow">Остатки · заказы · прибыль</div>
       <h1>Товары под контролем</h1>
-      <p>Добавляй вещи по отдельным размерам, оформляй заказ — сайт проверит остаток и зарезервирует одну единицу. Фото и список остаются в этом браузере.</p>
+      <p>Что хочешь сделать сейчас?</p>
+    </section>
+
+    <section id="home-view" aria-label="Выбор действия">
+      <div class="action-grid">
+        <button class="action-card" id="show-inventory" type="button">
+          <span class="action-art" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 33 50 17l32 16-32 17-32-17Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M18 33v35l32 17 32-17V33M50 50v35M34 25l32 17" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="72" cy="71" r="15" fill="#18181b" stroke="currentColor" stroke-width="3"/>
+              <path d="m83 82 9 9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+              <path d="M67 71h10M72 66v10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="action-copy">
+            <span class="action-title">Проверить наличие</span>
+            <span class="action-description">Посмотреть остатки по товарам и добавить новые позиции.</span>
+            <span class="action-arrow">Открыть каталог&nbsp; →</span>
+          </span>
+        </button>
+        <button class="action-card" id="show-orders" type="button">
+          <span class="action-art" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="m20 34 30-16 30 16-30 16-30-16Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M20 34v35l30 16 30-16V34M50 50v35" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M35 26 65 42M65 61h20m-8-8 8 8-8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M40 57h20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+            </svg>
+          </span>
+          <span class="action-copy">
+            <span class="action-title">Добавить заказ</span>
+            <span class="action-description">Укажи товар или считай QR-код — остаток спишется автоматически.</span>
+            <span class="action-arrow">Оформить заказ&nbsp; →</span>
+          </span>
+        </button>
+      </div>
       <div class="metrics" aria-live="polite">
         <div class="metric"><span>Товаров в наличии</span><strong id="metric-stock">0 <small>шт.</small></strong></div>
         <div class="metric"><span>Ожидаемая прибыль</span><strong id="metric-expected">0 ₽</strong></div>
@@ -104,9 +157,14 @@
       </div>
     </section>
 
-    <div class="columns">
-      <section class="panel" aria-labelledby="product-heading">
-        <h2 id="product-heading">Добавить товар в наличие</h2>
+    <section id="inventory-view" class="workspace-view" aria-labelledby="inventory-heading" hidden>
+      <div class="view-head">
+        <button class="btn btn-quiet" id="inventory-back" type="button">← Назад</button>
+        <div class="view-heading"><div class="eyebrow">Каталог товаров</div><h2 id="inventory-heading">Наличие</h2></div>
+        <button class="btn" id="add-product-toggle" type="button" aria-expanded="false">＋ Добавить товар</button>
+      </div>
+      <section class="panel" id="product-panel" aria-labelledby="product-heading" hidden>
+        <h2 id="product-heading">Новая позиция</h2>
         <p class="panel-intro">Каждый размер — отдельная позиция. Например: «Куртка Moncler» + размер S.</p>
         <form id="product-form">
           <label for="product-name">Название товара</label>
@@ -129,7 +187,18 @@
           <button class="btn btn-wide" type="submit">＋ Добавить в наличие</button>
         </form>
       </section>
+      <section class="section" aria-label="Список товаров в наличии">
+        <div class="section-head"><h2 class="section-title">Товары в наличии</h2><span class="section-sub" id="inventory-count">0 позиций</span></div>
+        <input class="search-field" id="inventory-search" type="search" placeholder="Найти по названию или артикулу" aria-label="Поиск по наличию">
+        <div class="list" id="inventory-list"></div>
+      </section>
+    </section>
 
+    <section id="orders-view" class="workspace-view" aria-labelledby="orders-heading" hidden>
+      <div class="view-head">
+        <button class="btn btn-quiet" id="orders-back" type="button">← Назад</button>
+        <div class="view-heading"><div class="eyebrow">Новые и текущие</div><h2 id="orders-heading">Заказы</h2></div>
+      </div>
       <section class="panel" aria-labelledby="order-heading">
         <h2 id="order-heading">Оформить заказ</h2>
         <p class="panel-intro">Введи название или артикул, выбери позицию из наличия либо считай QR-код.</p>
@@ -149,15 +218,10 @@
           <button class="btn btn-wide" type="submit">Проверить наличие и оформить</button>
         </form>
       </section>
-    </div>
-
-    <section class="section" aria-labelledby="inventory-heading">
-      <div class="section-head"><h2 class="section-title" id="inventory-heading">Наличие</h2><span class="section-sub" id="inventory-count">0 позиций</span></div>
-      <div class="list" id="inventory-list"></div>
-    </section>
-    <section class="section" aria-labelledby="orders-heading">
-      <div class="section-head"><h2 class="section-title" id="orders-heading">Заказы</h2><span class="section-sub" id="orders-count">0 заказов</span></div>
-      <div class="list" id="orders-list"></div>
+      <section class="section" aria-label="Список заказов">
+        <div class="section-head"><h2 class="section-title">Все заказы</h2><span class="section-sub" id="orders-count">0 заказов</span></div>
+        <div class="list" id="orders-list"></div>
+      </section>
     </section>
     <footer>Данные хранятся только в этом браузере и на этом устройстве. QR-сканирование зависит от поддержки камеры и QR API в браузере.</footer>
   </main>
@@ -262,9 +326,12 @@
     function renderInventory() {
       const list = $('inventory-list');
       list.replaceChildren();
-      $('inventory-count').textContent = `${products.length} ${countWord(products.length,'позиция','позиции','позиций')}`;
-      if (!products.length) { addEmpty(list,'Пока пусто — добавь первую позицию выше.'); return; }
-      [...products].sort((a,b) => productTitle(a).localeCompare(productTitle(b),'ru')).forEach(product => {
+      const query = normalize($('inventory-search').value);
+      const filtered = [...products].filter(product => !query || normalize(`${productTitle(product)} ${product.sku}`).includes(query));
+      $('inventory-count').textContent = query ? `${filtered.length} из ${products.length} позиций` : `${products.length} ${countWord(products.length,'позиция','позиции','позиций')}`;
+      if (!products.length) { addEmpty(list,'Пока пусто — нажми «Добавить товар», чтобы внести первую позицию.'); return; }
+      if (!filtered.length) { addEmpty(list,'Совпадений нет. Попробуй изменить запрос.'); return; }
+      filtered.sort((a,b) => productTitle(a).localeCompare(productTitle(b),'ru')).forEach(product => {
         const card = document.createElement('article');
         card.className = 'item-card';
         const main = document.createElement('div');
@@ -363,6 +430,24 @@
     $('order-photo').addEventListener('change',async()=>{
       try{orderPhotoData=await compressImage($('order-photo').files[0]);showPreview($('order-preview'),orderPhotoData);}
       catch{orderPhotoData='';showToast('Не получилось открыть фото заказа.');}
+    });
+    function navigateTo(viewId) {
+      $('home-view').hidden = viewId !== 'home-view';
+      $('inventory-view').hidden = viewId !== 'inventory-view';
+      $('orders-view').hidden = viewId !== 'orders-view';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    $('show-inventory').addEventListener('click',()=>navigateTo('inventory-view'));
+    $('show-orders').addEventListener('click',()=>navigateTo('orders-view'));
+    $('inventory-back').addEventListener('click',()=>navigateTo('home-view'));
+    $('orders-back').addEventListener('click',()=>navigateTo('home-view'));
+    $('inventory-search').addEventListener('input',renderInventory);
+    $('add-product-toggle').addEventListener('click',()=>{
+      const panel=$('product-panel');
+      panel.hidden=!panel.hidden;
+      $('add-product-toggle').setAttribute('aria-expanded',String(!panel.hidden));
+      $('add-product-toggle').textContent=panel.hidden?'＋ Добавить товар':'Скрыть форму';
+      if(!panel.hidden){$('product-name').focus();panel.scrollIntoView({behavior:'smooth',block:'start'});}
     });
     $('product-form').addEventListener('submit',async event=>{
       event.preventDefault();
