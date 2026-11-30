@@ -46,6 +46,8 @@
     .sale-profit { white-space:nowrap; font-weight:750; color:var(--green) }
     .remove { width:32px; height:32px; border:1px solid #ffffffb5; border-radius:10px; background:#ffffff80; -webkit-backdrop-filter:blur(12px) saturate(145%); backdrop-filter:blur(12px) saturate(145%); color:#526157; font-size:18px; cursor:pointer; box-shadow:inset 0 1px 0 #fff; transition:background .15s,transform .15s }
     .remove:hover { background:#e5eee4d9; transform:scale(1.04) }
+    .order-status { min-height:31px; margin-top:8px; padding:4px 9px; border:1px solid var(--line); border-radius:9px; background:#ffffffa8; color:var(--ink); font:inherit; font-size:12px; font-weight:650; outline:none }
+    .order-status:focus { border-color:var(--green); box-shadow:0 0 0 3px #17644718 }
     .empty { margin:0; padding:14px; border:1px dashed var(--line); border-radius:13px; color:var(--muted); font-size:14px; text-align:center }
     @media (max-width:420px) { body { padding:16px 12px } main { border-radius:19px } }
   </style>
@@ -64,31 +66,37 @@
     <div class="field"><input id="cost" type="number" min="0" step="100" inputmode="decimal" value="3000"><span class="unit">₽</span></div>
     <label for="extra">Другие расходы <span style="color:#73796f;font-weight:400">(доставка, упаковка и т. п.)</span></label>
     <div class="field"><input id="extra" type="number" min="0" step="50" inputmode="decimal" value="300"><span class="unit">₽</span></div>
+    <label for="new-status">Статус заказа</label>
+    <div class="field"><select id="new-status" class="order-status" style="width:100%;min-height:52px;margin:0;padding:10px 14px;font-size:16px"><option value="new">Новый</option><option value="work">В работе</option><option value="done">Выполнен</option><option value="cancelled">Отменён</option></select></div>
 
-    <button class="add" id="add-sale" type="button">Добавить продажу в список</button>
+    <button class="add" id="add-sale" type="button">Добавить заказ в список</button>
 
     <section class="result" aria-live="polite">
-      <small>Прибыль со всех продаж</small>
+      <small>Прибыль по выполненным заказам</small>
       <div id="profit">0 ₽</div>
       <div class="details">
         <div class="row"><span>Выручка</span><strong id="revenue">0 ₽</strong></div>
-        <div class="row"><span>Всего расходов</span><strong id="expenses">0 ₽</strong></div>
+        <div class="row"><span>Расходы</span><strong id="expenses">0 ₽</strong></div>
         <div class="row"><span>Прибыль от выручки</span><strong id="margin">—</strong></div>
+        <div class="row"><span>Статусы заказов</span><strong id="status-summary">—</strong></div>
       </div>
     </section>
-    <div class="sales-head"><h2>Мои продажи</h2><span id="count">0 продаж</span></div>
-    <div id="sales-list" aria-live="polite"><p class="empty">Пока пусто — добавь первую продажу.</p></div>
-    <p class="note">Продажи автоматически сохраняются в этом браузере. Учебный расчёт: комиссия площадки и налоги пока не учитываются. Добавь их в «Другие расходы», если знаешь сумму.</p>
+    <div class="sales-head"><h2>Мои заказы</h2><span id="count">0 заказов</span></div>
+    <div id="sales-list" aria-live="polite"><p class="empty">Пока пусто — добавь первый заказ.</p></div>
+    <p class="note">Заказы автоматически сохраняются в этом браузере. В общие суммы попадают только выполненные заказы. Комиссия площадки и налоги пока не учитываются — добавь их в «Другие расходы», если знаешь сумму.</p>
   </main>
   <script>
     const productField = document.getElementById('product');
     const fields = ['sale', 'cost', 'extra'].map(id => document.getElementById(id));
+    const validStatuses = ['new', 'work', 'done', 'cancelled'];
+    const statusLabels = { new: 'Новый', work: 'В работе', done: 'Выполнен', cancelled: 'Отменён' };
     let sales = [];
     try {
       const savedSales = JSON.parse(localStorage.getItem('vayren-sales') || '[]');
       if (Array.isArray(savedSales)) {
         sales = savedSales.filter(item => item && typeof item.name === 'string' &&
-          Number.isFinite(item.sale) && Number.isFinite(item.expenses) && Number.isFinite(item.profit));
+          Number.isFinite(item.sale) && Number.isFinite(item.expenses) && Number.isFinite(item.profit))
+          .map(item => ({ ...item, status: validStatuses.includes(item.status) ? item.status : 'done' }));
       }
     } catch (error) {
       sales = [];
@@ -97,7 +105,7 @@
     const money = value => `${rubles.format(value)} ₽`;
     function currentSale() {
       const [sale, cost, extra] = fields.map(field => Math.max(0, Number(field.value) || 0));
-      return { name: productField.value.trim() || 'Товар без названия', sale, expenses: cost + extra, profit: sale - cost - extra };
+      return { name: productField.value.trim() || 'Товар без названия', sale, expenses: cost + extra, profit: sale - cost - extra, status: document.getElementById('new-status').value };
     }
     function render() {
       try {
@@ -105,20 +113,23 @@
       } catch (error) {
         // The calculator still works for the current session if browser storage is unavailable.
       }
-      const revenue = sales.reduce((sum, item) => sum + item.sale, 0);
-      const expenses = sales.reduce((sum, item) => sum + item.expenses, 0);
+      const completed = sales.filter(item => item.status === 'done');
+      const revenue = completed.reduce((sum, item) => sum + item.sale, 0);
+      const expenses = completed.reduce((sum, item) => sum + item.expenses, 0);
       const profit = revenue - expenses;
       document.getElementById('profit').textContent = money(profit);
       document.getElementById('revenue').textContent = money(revenue);
       document.getElementById('expenses').textContent = money(expenses);
       document.getElementById('margin').textContent = revenue ? `${Math.round(profit / revenue * 100)}%` : '—';
-      document.getElementById('count').textContent = `${sales.length} ${sales.length === 1 ? 'продажа' : sales.length > 1 && sales.length < 5 ? 'продажи' : 'продаж'}`;
+      document.getElementById('count').textContent = `${sales.length} ${sales.length === 1 ? 'заказ' : sales.length > 1 && sales.length < 5 ? 'заказа' : 'заказов'}`;
+      const statusCounts = Object.fromEntries(validStatuses.map(status => [status, sales.filter(item => item.status === status).length]));
+      document.getElementById('status-summary').textContent = `Новых: ${statusCounts.new} · В работе: ${statusCounts.work} · Выполнено: ${statusCounts.done} · Отменено: ${statusCounts.cancelled}`;
       const list = document.getElementById('sales-list');
       list.replaceChildren();
       if (!sales.length) {
         const empty = document.createElement('p');
         empty.className = 'empty';
-        empty.textContent = 'Пока пусто — добавь первую продажу.';
+        empty.textContent = 'Пока пусто — добавь первый заказ.';
         list.append(empty);
         return;
       }
@@ -133,7 +144,18 @@
         const sub = document.createElement('div');
         sub.className = 'sale-sub';
         sub.textContent = `Продажа ${money(item.sale)} · расходы ${money(item.expenses)}`;
-        info.append(name, sub);
+        const status = document.createElement('select');
+        status.className = 'order-status';
+        status.setAttribute('aria-label', `Статус заказа «${item.name}»`);
+        validStatuses.forEach(value => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = statusLabels[value];
+          status.append(option);
+        });
+        status.value = item.status;
+        status.addEventListener('change', () => { item.status = status.value; render(); });
+        info.append(name, sub, status);
         const right = document.createElement('div');
         right.className = 'sale-right';
         const amount = document.createElement('span');
@@ -142,7 +164,7 @@
         const remove = document.createElement('button');
         remove.className = 'remove';
         remove.type = 'button';
-        remove.setAttribute('aria-label', `Удалить: ${item.name}`);
+        remove.setAttribute('aria-label', `Удалить заказ: ${item.name}`);
         remove.textContent = '×';
         remove.addEventListener('click', () => { sales.splice(index, 1); render(); });
         right.append(amount, remove);
